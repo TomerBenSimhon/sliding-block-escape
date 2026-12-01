@@ -12,6 +12,7 @@ namespace SlidingBlock.Data
         [SerializeField] private List<LevelData> _levelDatas = new();
 
         public int Count => _levelDatas.Count;
+        public IReadOnlyList<LevelData> LevelDatas => _levelDatas;
 
         public LevelData GetLevelData(int index)
         {
