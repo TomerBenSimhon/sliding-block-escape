@@ -8,6 +8,8 @@
 *.json      text
 *.md        text
 *.sh        text eol=lf
+# Exported data: the same bytes on every OS (the up-to-date test compares them)
+content/*.json text eol=lf
 *.shader    text
 *.hlsl      text
 *.uss       text
