@@ -70,6 +70,7 @@ jobs:
       - name: Run Unity Edit Mode tests
         uses: game-ci/unity-test-runner@v4
         with:
+          cliVersion: v0.1.77
           testMode: editmode
           checkName: Unity test results
 
@@ -111,6 +112,7 @@ jobs:
       - name: Build the Android APK
         uses: game-ci/unity-builder@v6
         with:
+          cliVersion: v0.1.77
           targetPlatform: Android
           buildName: SlidingBlockEscape
 
