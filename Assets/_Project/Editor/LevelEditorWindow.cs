@@ -57,6 +57,7 @@ namespace SlidingBlock.Editor
             Repaint();
         }
 
+        // One GUI pass, top to bottom. The order matters: see the comment on each step.
         private void OnGUI()
         {
             _centeredLabel ??= new GUIStyle(EditorStyles.boldLabel) { alignment = TextAnchor.MiddleCenter };
@@ -70,6 +71,22 @@ namespace SlidingBlock.Editor
                 return;
             }
 
+            BeginPass();
+            DrawIdField();      // applied on its own, so a rename doesn't count as a board edit below
+            DrawSummary();
+            DrawBoardEditor();
+            ApplyBoardEdits();
+            DrawValidation();   // after Apply: CreateBoard reads the LevelData object, which is only up to date now
+        }
+
+        #endregion
+
+        #region GUI pass steps (called by OnGUI, in this order)
+
+        // Rebuilds _editing when another level was picked, pulls in the asset's current values
+        // and drops a selection that no longer exists (e.g. after an Undo removed the block).
+        private void BeginPass()
+        {
             if (_editing == null || _editing.LevelData != _levelData)
             {
                 _editing = new LevelDataEditing(_levelData);
@@ -80,12 +97,40 @@ namespace SlidingBlock.Editor
 
             if (_selectedIndex >= _editing.BlockCount)
                 _selectedIndex = NoSelection;
+        }
 
-            int selected = _selectedIndex;
+        // The id gets its own Apply(): after it, HasChanges is false again, so ApplyBoardEdits only
+        // sees board edits and a rename keeps the par. A rename is also its own Undo step.
+        private void DrawIdField()
+        {
+            string id = EditorGUILayout.DelayedTextField("Id", _editing.Id);
 
+            if (!LevelIds.IsValid(id))
+                EditorGUILayout.HelpBox(
+                    $"\"{id}\" isn't a valid id. Use 1-{LevelIds.MaxLength} characters of a-z, 0-9 and '-', " +
+                    "with no '-' at the start or end and no \"--\".",
+                    MessageType.Warning);
+
+            _editing.SetId(id);
+            _editing.Apply();
+        }
+
+        // e.g. "6 x 6, 5 blocks, par 3"
+        private void DrawSummary()
+        {
             string par = _editing.ParMoves > 0 ? $"par {_editing.ParMoves}" : "par not validated";
+
             EditorGUILayout.LabelField($"{_levelData.Width} x {_levelData.Height}, {_editing.BlockCount} blocks, {par}");
             EditorGUILayout.Space();
+        }
+
+        // The grid, the mouse, the Add button and the selected block's panel.
+        private void DrawBoardEditor()
+        {
+            // Read the selection once: the mouse or the Add button may change _selectedIndex during this pass.
+            // Unity runs OnGUI for Layout and then again for the event, and both must draw the same controls,
+            // so the panel uses this copy; the new selection shows on the next pass.
+            int selected = _selectedIndex;
 
             Rect area = GUILayoutUtility.GetRect(_levelData.Width * CellSize, _levelData.Height * CellSize);
             LevelGridLayout grid = new LevelGridLayout(area, _levelData.Width, _levelData.Height, CellSize);
@@ -97,9 +142,12 @@ namespace SlidingBlock.Editor
 
             if (selected != NoSelection)
                 DrawSelectedPanel(selected);
+        }
 
-            // An edit makes the old par and report wrong: reset both. Done before Apply, so the edit
-            // and the par reset land in the same Undo step.
+        // A board edit makes the old par and report wrong: reset both. Done before Apply, so the edit
+        // and the par reset land in the same Undo step.
+        private void ApplyBoardEdits()
+        {
             if (_editing.HasChanges)
             {
                 _editing.SetParMoves(0);
@@ -107,7 +155,6 @@ namespace SlidingBlock.Editor
             }
 
             _editing.Apply();
-            DrawValidation();   // after Apply: CreateBoard reads the LevelData object, which is only up to date now
         }
 
         #endregion

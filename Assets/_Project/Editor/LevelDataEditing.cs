@@ -11,18 +11,16 @@ namespace SlidingBlock.Editor
     // Call Update() before reading or editing in a GUI pass and Apply() at the end of it.
     public sealed class LevelDataEditing
     {
+        #region Setup
+
         private const int NewBlockLength = 2;
 
         private readonly SerializedObject _serializedLevelData;
-        private readonly SerializedProperty _blockDatas;
+        private readonly SerializedProperty _id;
         private readonly SerializedProperty _parMoves;
+        private readonly SerializedProperty _blockDatas;
 
         public LevelData LevelData { get; }
-        public int BlockCount => _blockDatas.arraySize;
-        public int ParMoves => _parMoves.intValue;   // read through the serialized data, like GetBlock
-
-        // True when edits are waiting for Apply(). The window uses it to reset par before an edit is written.
-        public bool HasChanges => _serializedLevelData.hasModifiedProperties;
 
         public LevelDataEditing(LevelData levelData)
         {
@@ -32,9 +30,17 @@ namespace SlidingBlock.Editor
 
             LevelData = levelData;
             _serializedLevelData = new SerializedObject(levelData);
-            _blockDatas = FindProperty(_serializedLevelData, LevelData.BlockDatasFieldName);
+            _id = FindProperty(_serializedLevelData, LevelData.IdFieldName);
             _parMoves = FindProperty(_serializedLevelData, LevelData.ParMovesFieldName);
+            _blockDatas = FindProperty(_serializedLevelData, LevelData.BlockDatasFieldName);
         }
+
+        #endregion
+
+        #region GUI pass: Update, then edits, then Apply
+
+        // True when edits are waiting for Apply(). The window uses it to reset par before an edit is written.
+        public bool HasChanges => _serializedLevelData.hasModifiedProperties;
 
         // Pulls the asset's current values in (they may have changed in the Inspector or by Undo).
         public void Update()
@@ -48,6 +54,39 @@ namespace SlidingBlock.Editor
         {
             return _serializedLevelData.ApplyModifiedProperties();
         }
+
+        #endregion
+
+        #region Level values: id and par
+
+        // Both are read through the serialized data, like GetBlock, so they include this pass's edits.
+        public string Id => _id.stringValue;
+        public int ParMoves => _parMoves.intValue;
+
+        // Accepts invalid ids: they are normal while typing. The window warns, and the export refuses them.
+        public void SetId(string id)
+        {
+            if (id == null)
+                throw new ArgumentNullException(nameof(id));
+
+            if (_id.stringValue != id)
+                _id.stringValue = id;
+        }
+
+        public void SetParMoves(int parMoves)
+        {
+            if (parMoves < 0)
+                throw new ArgumentOutOfRangeException(nameof(parMoves), parMoves, "Par can't be negative");
+
+            if (_parMoves.intValue != parMoves)
+                _parMoves.intValue = parMoves;
+        }
+
+        #endregion
+
+        #region Blocks: read, add, delete
+
+        public int BlockCount => _blockDatas.arraySize;
 
         // The block as the serialized data holds it right now, including edits made earlier in this GUI pass
         // (the LevelData object itself only sees them after Apply()).
@@ -80,6 +119,10 @@ namespace SlidingBlock.Editor
             ValidateIndex(index);
             _blockDatas.DeleteArrayElementAtIndex(index);
         }
+
+        #endregion
+
+        #region Blocks: one field of one block
 
         // The setters only write when the value really changed, so calling them every GUI pass
         // with an unchanged value doesn't create Undo entries.
@@ -115,14 +158,9 @@ namespace SlidingBlock.Editor
                 property.boolValue = isTarget;
         }
 
-        public void SetParMoves(int parMoves)
-        {
-            if (parMoves < 0)
-                throw new ArgumentOutOfRangeException(nameof(parMoves), parMoves, "Par can't be negative");
+        #endregion
 
-            if (_parMoves.intValue != parMoves)
-                _parMoves.intValue = parMoves;
-        }
+        #region Helpers: finding serialized fields
 
         // One field of one block, e.g. block 1's "_length".
         private SerializedProperty BlockField(int index, string fieldName)
@@ -138,6 +176,8 @@ namespace SlidingBlock.Editor
                 throw new ArgumentOutOfRangeException(nameof(index), index, $"Index must be between 0 and {BlockCount - 1}");
         }
 
+        // FindProperty returns null for a wrong name. Throw with a clear message instead, so renaming
+        // a field in LevelData fails right here and not later as a NullReferenceException.
         private static SerializedProperty FindProperty(SerializedObject serializedObject, string name)
         {
             SerializedProperty property = serializedObject.FindProperty(name);
@@ -157,5 +197,7 @@ namespace SlidingBlock.Editor
 
             return property;
         }
+
+        #endregion
     }
 }
