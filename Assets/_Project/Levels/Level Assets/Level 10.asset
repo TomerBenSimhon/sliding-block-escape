@@ -48,3 +48,4 @@ MonoBehaviour:
     _axis: 0
     _isTarget: 0
   _parMoves: 10
+  _id: level-10
