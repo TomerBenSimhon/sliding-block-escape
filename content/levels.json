@@ -1,0 +1,456 @@
+{
+  "formatVersion": 1,
+  "levels": [
+    {
+      "id": "level-01",
+      "width": 6,
+      "height": 6,
+      "par": 2,
+      "blocks": [
+        {
+          "x": 0,
+          "y": 2,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": true
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "length": 2,
+          "axis": "vertical",
+          "isTarget": false
+        }
+      ]
+    },
+    {
+      "id": "level-02",
+      "width": 6,
+      "height": 6,
+      "par": 3,
+      "blocks": [
+        {
+          "x": 0,
+          "y": 2,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": true
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "length": 2,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "length": 2,
+          "axis": "vertical",
+          "isTarget": false
+        }
+      ]
+    },
+    {
+      "id": "level-03",
+      "width": 6,
+      "height": 6,
+      "par": 3,
+      "blocks": [
+        {
+          "x": 0,
+          "y": 2,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": true
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "length": 3,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": false
+        }
+      ]
+    },
+    {
+      "id": "level-04",
+      "width": 6,
+      "height": 6,
+      "par": 4,
+      "blocks": [
+        {
+          "x": 0,
+          "y": 2,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": true
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "length": 3,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "length": 3,
+          "axis": "horizontal",
+          "isTarget": false
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "length": 2,
+          "axis": "vertical",
+          "isTarget": false
+        }
+      ]
+    },
+    {
+      "id": "level-05",
+      "width": 6,
+      "height": 6,
+      "par": 5,
+      "blocks": [
+        {
+          "x": 0,
+          "y": 2,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": true
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "length": 3,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "length": 3,
+          "axis": "horizontal",
+          "isTarget": false
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "length": 3,
+          "axis": "horizontal",
+          "isTarget": false
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "length": 2,
+          "axis": "vertical",
+          "isTarget": false
+        }
+      ]
+    },
+    {
+      "id": "level-06",
+      "width": 6,
+      "height": 6,
+      "par": 6,
+      "blocks": [
+        {
+          "x": 0,
+          "y": 2,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": true
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": false
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "length": 3,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "length": 2,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "length": 2,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "length": 3,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 4,
+          "y": 5,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": false
+        }
+      ]
+    },
+    {
+      "id": "level-07",
+      "width": 6,
+      "height": 6,
+      "par": 7,
+      "blocks": [
+        {
+          "x": 1,
+          "y": 2,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": true
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "length": 3,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 1,
+          "y": 5,
+          "length": 3,
+          "axis": "horizontal",
+          "isTarget": false
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": false
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "length": 2,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "length": 3,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": false
+        }
+      ]
+    },
+    {
+      "id": "level-08",
+      "width": 6,
+      "height": 6,
+      "par": 8,
+      "blocks": [
+        {
+          "x": 1,
+          "y": 2,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": true
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": false
+        },
+        {
+          "x": 3,
+          "y": 5,
+          "length": 3,
+          "axis": "horizontal",
+          "isTarget": false
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "length": 2,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "length": 2,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "length": 3,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "length": 2,
+          "axis": "vertical",
+          "isTarget": false
+        }
+      ]
+    },
+    {
+      "id": "level-09",
+      "width": 6,
+      "height": 6,
+      "par": 9,
+      "blocks": [
+        {
+          "x": 1,
+          "y": 2,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": true
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "length": 3,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "length": 3,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": false
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": false
+        },
+        {
+          "x": 4,
+          "y": 5,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": false
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "length": 2,
+          "axis": "vertical",
+          "isTarget": false
+        }
+      ]
+    },
+    {
+      "id": "level-10",
+      "width": 6,
+      "height": 6,
+      "par": 10,
+      "blocks": [
+        {
+          "x": 0,
+          "y": 2,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": true
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "length": 3,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 2,
+          "y": 5,
+          "length": 2,
+          "axis": "horizontal",
+          "isTarget": false
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "length": 3,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "length": 3,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "length": 3,
+          "axis": "horizontal",
+          "isTarget": false
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "length": 2,
+          "axis": "vertical",
+          "isTarget": false
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "length": 3,
+          "axis": "horizontal",
+          "isTarget": false
+        }
+      ]
+    }
+  ]
+}
