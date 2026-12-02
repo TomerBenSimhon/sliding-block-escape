@@ -6,21 +6,6 @@ namespace SlidingBlock.Core.Tests
 {
     public sealed class SolutionReplayTests
     {
-        // The real Level 01. Block 1 stands in the target's row; moving it down 1 frees the way.
-        //
-        // y=2  0 0 1 . . .  → exit
-        // y=1  . . 1 . . .
-        // y=0  . . . . . .
-        //      x=0 1 2 3 4 5
-        private static Board Level01()
-        {
-            return new Board(6, 6, new[]
-            {
-                B(0, 0, 2, 2, Axis.Horizontal, isTarget: true),
-                B(1, 2, 1, 2, Axis.Vertical),
-            });
-        }
-
         // --- Solved ---
 
         [Test]

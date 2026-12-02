@@ -10,17 +10,19 @@ namespace SlidingBlock.Game
         private readonly Board _board;
         private readonly BoardLayout _boardLayout;
         private readonly BoardView _boardView;
+        private readonly MoveHistory _moveHistory;
         private readonly BlockView[] _blockViews;
 
         public bool IsAnimating { get; private set; }
 
         public event Action Solved;
 
-        public BoardPresenter(Board board, BoardLayout boardLayout, BoardView boardView)
+        public BoardPresenter(Board board, BoardLayout boardLayout, BoardView boardView, MoveHistory moveHistory)
         {
             _board = board ?? throw new ArgumentNullException(nameof(board));
             _boardLayout = boardLayout ?? throw new ArgumentNullException(nameof(boardLayout));
             _boardView = boardView ?? throw new ArgumentNullException(nameof(boardView));
+            _moveHistory = moveHistory ?? throw new ArgumentNullException(nameof(moveHistory));
             _blockViews = new BlockView[board.Blocks.Count];
         }
 
@@ -40,7 +42,9 @@ namespace SlidingBlock.Game
         public bool TryMove(Move move)
         {
             if (IsAnimating || !_board.CanMove(move)) return false;
+
             _board.ApplyMove(move);
+            _moveHistory.Add(move);
             AnimateBlockViewAsync(move.BlockId).Forget();
             return true;
         }

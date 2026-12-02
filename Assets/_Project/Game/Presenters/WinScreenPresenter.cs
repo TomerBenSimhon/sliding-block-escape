@@ -1,5 +1,7 @@
 using System;
+using SlidingBlock.Core;
 using SlidingBlock.Services;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 using VContainer.Unity;
 
@@ -11,17 +13,20 @@ namespace SlidingBlock.Game
         private readonly BoardPresenter _boardPresenter;
         private readonly CurrentLevel _currentLevel;
         private readonly ILevelProgress _levelProgress;
+        private readonly MoveHistory _moveHistory;
 
         public WinScreenPresenter(
             WinScreenView winScreenView,
             BoardPresenter boardPresenter,
             CurrentLevel currentLevel,
-            ILevelProgress levelProgress)
+            ILevelProgress levelProgress,
+            MoveHistory moveHistory)
         {
             _winScreenView = winScreenView ?? throw new ArgumentNullException(nameof(winScreenView));
             _boardPresenter = boardPresenter ?? throw new ArgumentNullException(nameof(boardPresenter));
             _currentLevel = currentLevel ?? throw new ArgumentNullException(nameof(currentLevel));
             _levelProgress = levelProgress ?? throw new ArgumentNullException(nameof(levelProgress));
+            _moveHistory = moveHistory ?? throw new ArgumentNullException(nameof(moveHistory));
         }
 
         public void Start()
@@ -42,6 +47,7 @@ namespace SlidingBlock.Game
         private void OnBoardSolved()
         {
             _winScreenView.Show(showNextButton: !_currentLevel.IsLast);
+            Debug.Log($"Solved in {_moveHistory.Count} moves: {string.Join(", ", _moveHistory.Moves)}");
         }
 
         private void OnRestartClicked()
