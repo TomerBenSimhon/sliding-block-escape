@@ -38,6 +38,7 @@ namespace SlidingBlock.Game
             builder.RegisterInstance(boardLayout);
             builder.RegisterInstance<ILevelProgress>(progress);
             builder.RegisterInstance(currentLevel);
+            builder.Register<MoveHistory>(Lifetime.Scoped);
             builder.RegisterComponent(_boardView);
             builder.RegisterComponent(_camera);
             builder.RegisterComponent(_winScreenView);
