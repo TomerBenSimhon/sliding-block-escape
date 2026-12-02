@@ -12,7 +12,10 @@ namespace SlidingBlock.Editor.Export
 {
     public static class LevelExporter
     {
-        public const string OutputPath = "content/levels.json";
+        private const string OutputPath = "content/levels.json";
+
+        // The file's full path on this machine, e.g. ".../Sliding Block Escape/content/levels.json".
+        public static string FullOutputPath => Path.Combine(Path.GetDirectoryName(Application.dataPath), OutputPath);
 
         private static readonly JsonSerializerSettings Settings = new JsonSerializerSettings
         {
@@ -26,18 +29,17 @@ namespace SlidingBlock.Editor.Export
         {
             AssetDatabase.SaveAssets();
 
-            string[] guids = AssetDatabase.FindAssets("t:LevelPack");
-            if (guids.Length != 1)
+            LevelPack[] packs = FindPacks();
+            if (packs.Length != 1)
             {
                 EditorUtility.DisplayDialog(
                     "Export Levels to JSON",
-                    $"Expected exactly 1 LevelPack in the project, but found {guids.Length}.",
+                    $"Expected exactly 1 LevelPack in the project, but found {packs.Length}.",
                     "OK");
                 return;
             }
 
-            string packPath = AssetDatabase.GUIDToAssetPath(guids[0]);
-            LevelPack pack = AssetDatabase.LoadAssetAtPath<LevelPack>(packPath);
+            LevelPack pack = packs[0];
 
             List<string> problems = FindProblems(pack);
             if (problems.Count > 0)
@@ -50,13 +52,26 @@ namespace SlidingBlock.Editor.Export
             }
 
             string json = ToJson(pack);
-            string projectRoot = Path.GetDirectoryName(Application.dataPath);
-            string fullPath = Path.Combine(projectRoot, OutputPath);
 
-            Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
-            File.WriteAllText(fullPath, json);
+            Directory.CreateDirectory(Path.GetDirectoryName(FullOutputPath));
+            File.WriteAllText(FullOutputPath, json);
 
-            Debug.Log($"Exported {pack.Count} levels to {fullPath}");
+            Debug.Log($"Exported {pack.Count} levels to {FullOutputPath}");
+        }
+
+        // Every LevelPack in the project. The export and the tests expect exactly 1.
+        public static LevelPack[] FindPacks()
+        {
+            string[] guids = AssetDatabase.FindAssets("t:LevelPack");
+            LevelPack[] packs = new LevelPack[guids.Length];
+
+            for (int i = 0; i < guids.Length; i++)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guids[i]);
+                packs[i] = AssetDatabase.LoadAssetAtPath<LevelPack>(path);
+            }
+
+            return packs;
         }
 
         // Every problem in the pack, so the user can fix them all in one round. Empty = OK to export.
