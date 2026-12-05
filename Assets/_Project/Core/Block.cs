@@ -12,7 +12,7 @@ namespace SlidingBlock.Core
 
         public Block(int id, GridPos position, int length, Axis axis, bool isTarget)
         {
-            if(length < 1) throw new ArgumentOutOfRangeException(nameof(length), length, "Block length must be at least 1");
+            if (length < 1) throw new ArgumentOutOfRangeException(nameof(length), length, "Block length must be at least 1");
             Id = id;
             Position = position;
             Length = length;
@@ -27,7 +27,7 @@ namespace SlidingBlock.Core
         };
         public GridPos CellAt(int index)
         {
-            if(index < 0 || index >= Length) throw new ArgumentOutOfRangeException(nameof(index), index, "Index is out of range");
+            if (index < 0 || index >= Length) throw new ArgumentOutOfRangeException(nameof(index), index, "Index is out of range");
             return Position + Direction * index;
         }
 
