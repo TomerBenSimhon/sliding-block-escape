@@ -9,7 +9,7 @@ namespace SlidingBlock.Core
 
         public Move(int blockId, int distance)
         {
-            if(distance == 0) throw new ArgumentOutOfRangeException(nameof(distance), distance, "Distance must not be zero");
+            if (distance == 0) throw new ArgumentOutOfRangeException(nameof(distance), distance, "Distance must not be zero");
             BlockId = blockId;
             Distance = distance;
         }

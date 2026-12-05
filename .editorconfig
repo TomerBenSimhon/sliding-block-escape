@@ -1,0 +1,18 @@
+# Editor settings that travel with the repo, so every PC and editor (Rider, VS Code) writes files the same way.
+# Line endings are not set here: git handles them (see .gitattributes).
+root = true
+
+# Only hand-written code and config. Unity YAML (.unity, .asset, .meta) and exported JSON are left alone:
+# Unity writes those itself, sometimes with trailing spaces on purpose.
+[*.{cs,asmdef,csproj,yml}]
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.yml]
+indent_size = 2
+
+[*.cs]
+csharp_space_after_keywords_in_control_flow_statements = true
