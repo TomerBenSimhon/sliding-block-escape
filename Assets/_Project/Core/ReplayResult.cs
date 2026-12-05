@@ -58,6 +58,7 @@ namespace SlidingBlock.Core
         {
             return Status switch
             {
+                ReplayStatus.None => "No result",
                 ReplayStatus.Solved => $"Solved in {MoveCount} moves",
                 ReplayStatus.NotSolved => $"Not solved after {MoveCount} moves",
                 ReplayStatus.IllegalMove => $"Illegal move at {FailedIndex}",
