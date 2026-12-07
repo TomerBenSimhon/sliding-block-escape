@@ -11,6 +11,11 @@ namespace SlidingBlock.Services.Tests
         private string _folder;
         private string _filePath;
         private string _tempFilePath;
+        private string _brokenFilePath;
+
+        private const string CutOffJson = "{\"version\":1,\"curr";
+        private const string InvalidLevelIdJson = "{\"version\":1,\"currentLevelId\":\"\",\"bestMoves\":{\"Level 1\":2}}";
+        private const string NewerVersionJson = "{\"version\":2,\"currentLevelId\":\"\",\"bestMoves\":{}}";
 
         // Every test gets its own empty folder, so no test sees another test's file.
         [SetUp]
@@ -20,6 +25,7 @@ namespace SlidingBlock.Services.Tests
             Directory.CreateDirectory(_folder);
             _filePath = Path.Combine(_folder, "progress.json");
             _tempFilePath = _filePath + ".tmp";
+            _brokenFilePath = _filePath + ".broken";
         }
 
         // Runs after every test, even a failed one.
@@ -156,6 +162,125 @@ namespace SlidingBlock.Services.Tests
 
             Assert.IsTrue(loaded);
             Assert.AreEqual("level-04", progress.CurrentLevelId);
+        }
+
+        // --- LoadOrStartNew ---
+
+        [Test]
+        public void LoadOrStartNew_NoFile_StartsNew()
+        {
+            FileProgressStore store = new FileProgressStore(_filePath);
+
+            PlayerProgress progress = store.LoadOrStartNew(out ProgressLoadStatus status);
+
+            Assert.AreEqual(ProgressLoadStatus.NoFile, status);
+            AssertIsNewPlayer(progress);
+            Assert.IsFalse(File.Exists(_brokenFilePath));
+        }
+
+        [Test]
+        public void LoadOrStartNew_GoodFile_LoadsIt()
+        {
+            FileProgressStore store = new FileProgressStore(_filePath);
+            store.Save(ProgressAt("level-03"));
+
+            PlayerProgress progress = store.LoadOrStartNew(out ProgressLoadStatus status);
+
+            Assert.AreEqual(ProgressLoadStatus.Loaded, status);
+            Assert.AreEqual("level-03", progress.CurrentLevelId);
+            Assert.IsFalse(File.Exists(_brokenFilePath));
+        }
+
+        [Test]
+        public void LoadOrStartNew_CutOffJson_MovesItAside()
+        {
+            File.WriteAllText(_filePath, CutOffJson);
+            FileProgressStore store = new FileProgressStore(_filePath);
+
+            PlayerProgress progress = store.LoadOrStartNew(out ProgressLoadStatus status);
+
+            Assert.AreEqual(ProgressLoadStatus.BrokenFile, status);
+            AssertIsNewPlayer(progress);
+            Assert.IsFalse(File.Exists(_filePath));
+            Assert.AreEqual(CutOffJson, File.ReadAllText(_brokenFilePath));
+        }
+
+        [Test]
+        public void LoadOrStartNew_InvalidLevelId_IsBrokenFile()
+        {
+            File.WriteAllText(_filePath, InvalidLevelIdJson);
+            FileProgressStore store = new FileProgressStore(_filePath);
+
+            PlayerProgress progress = store.LoadOrStartNew(out ProgressLoadStatus status);
+
+            Assert.AreEqual(ProgressLoadStatus.BrokenFile, status);
+            AssertIsNewPlayer(progress);
+            Assert.IsFalse(File.Exists(_filePath));
+            Assert.AreEqual(InvalidLevelIdJson, File.ReadAllText(_brokenFilePath));
+        }
+
+        [Test]
+        public void LoadOrStartNew_NewerVersion_MovesItAside()
+        {
+            File.WriteAllText(_filePath, NewerVersionJson);
+            FileProgressStore store = new FileProgressStore(_filePath);
+
+            PlayerProgress progress = store.LoadOrStartNew(out ProgressLoadStatus status);
+
+            Assert.AreEqual(ProgressLoadStatus.NewerVersion, status);
+            AssertIsNewPlayer(progress);
+            Assert.IsFalse(File.Exists(_filePath));
+            Assert.AreEqual(NewerVersionJson, File.ReadAllText(_brokenFilePath));
+        }
+
+        [Test]
+        public void LoadOrStartNew_OldBackup_IsReplaced()
+        {
+            File.WriteAllText(_brokenFilePath, "old backup");
+            File.WriteAllText(_filePath, CutOffJson);
+            FileProgressStore store = new FileProgressStore(_filePath);
+
+            store.LoadOrStartNew(out ProgressLoadStatus status);
+
+            Assert.AreEqual(ProgressLoadStatus.BrokenFile, status);
+            Assert.IsFalse(File.Exists(_filePath));
+            Assert.AreEqual(CutOffJson, File.ReadAllText(_brokenFilePath));
+        }
+
+        // A .tmp left by an old crash must not be mistaken for the bad file.
+        [Test]
+        public void LoadOrStartNew_LeftoverTempFile_KeepsTheBrokenFile()
+        {
+            File.WriteAllText(_tempFilePath, "leftover temp");
+            File.WriteAllText(_filePath, CutOffJson);
+            FileProgressStore store = new FileProgressStore(_filePath);
+
+            store.LoadOrStartNew(out ProgressLoadStatus status);
+
+            Assert.AreEqual(ProgressLoadStatus.BrokenFile, status);
+            Assert.IsFalse(File.Exists(_filePath));
+            Assert.AreEqual(CutOffJson, File.ReadAllText(_brokenFilePath));
+        }
+
+        [Test]
+        public void LoadOrStartNew_BrokenFileThenSave_WritesFreshFile()
+        {
+            File.WriteAllText(_filePath, CutOffJson);
+            FileProgressStore store = new FileProgressStore(_filePath);
+            store.LoadOrStartNew(out _);
+
+            store.Save(ProgressAt("level-02"));
+
+            bool loaded = store.TryLoad(out PlayerProgress progress);
+            Assert.IsTrue(loaded);
+            Assert.AreEqual("level-02", progress.CurrentLevelId);
+        }
+
+        private static void AssertIsNewPlayer(PlayerProgress progress)
+        {
+            Assert.AreEqual(PlayerProgress.CurrentVersion, progress.Version);
+            Assert.AreEqual("", progress.CurrentLevelId);
+            Assert.IsEmpty(progress.BestMoves);
         }
     }
 }
