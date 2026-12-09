@@ -12,20 +12,20 @@ namespace SlidingBlock.Game
         private readonly WinScreenView _winScreenView;
         private readonly BoardPresenter _boardPresenter;
         private readonly CurrentLevel _currentLevel;
-        private readonly ILevelProgress _levelProgress;
+        private readonly SavedProgress _savedProgress;
         private readonly MoveHistory _moveHistory;
 
         public WinScreenPresenter(
             WinScreenView winScreenView,
             BoardPresenter boardPresenter,
             CurrentLevel currentLevel,
-            ILevelProgress levelProgress,
+            SavedProgress savedProgress,
             MoveHistory moveHistory)
         {
             _winScreenView = winScreenView ?? throw new ArgumentNullException(nameof(winScreenView));
             _boardPresenter = boardPresenter ?? throw new ArgumentNullException(nameof(boardPresenter));
             _currentLevel = currentLevel ?? throw new ArgumentNullException(nameof(currentLevel));
-            _levelProgress = levelProgress ?? throw new ArgumentNullException(nameof(levelProgress));
+            _savedProgress = savedProgress ?? throw new ArgumentNullException(nameof(savedProgress));
             _moveHistory = moveHistory ?? throw new ArgumentNullException(nameof(moveHistory));
         }
 
@@ -47,7 +47,10 @@ namespace SlidingBlock.Game
         private void OnBoardSolved()
         {
             _winScreenView.Show(showNextButton: !_currentLevel.IsLast);
-            Debug.Log($"Solved in {_moveHistory.Count} moves: {string.Join(", ", _moveHistory.Moves)}");
+
+            bool isNewBest = _savedProgress.RecordSolve(_currentLevel.Id, _moveHistory.Count);
+            Debug.Log($"Solved {_currentLevel.Id} in {_moveHistory.Count} moves (new best: {isNewBest}): " +
+                      $"{string.Join(", ", _moveHistory.Moves)}");
         }
 
         private void OnRestartClicked()
@@ -57,7 +60,7 @@ namespace SlidingBlock.Game
 
         private void OnNextClicked()
         {
-            _levelProgress.SaveCurrentLevelIndex(_currentLevel.Index + 1);
+            _savedProgress.SetCurrentLevel(_currentLevel.NextId);
             ReloadScene();
         }
 

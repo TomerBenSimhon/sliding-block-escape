@@ -88,8 +88,10 @@ answers `400 { "error": "illegal_move", "index": 1 }`. No score is saved.
 - A **`SolutionReplay`** (pure C#, in `Core`): board + move list → result (solved / illegal move at index N /
   not solved). Tested in `Core.Tests`. The client and the server both use it.
 - **Record the moves** in the game (a `MoveHistory` the presenter adds to after each applied move).
-- **Richer progress:** `PlayerProgress { MaxLevelReached, BestMoves[levelId], Version }`, saved as JSON,
-  with a one-time migration from the old `CurrentLevelIndex` PlayerPrefs key so no player loses progress.
+- **Richer progress:** `PlayerProgress { CurrentLevelId, BestMoves[levelId], Version }`, saved as a JSON file
+  that survives a crash mid-write. No migration from the old `CurrentLevelIndex` PlayerPrefs key: the game was
+  never released, so no player has that key (YAGNI). The `Version` field is there for the first real migration,
+  when the save format changes after a release.
 
 ### 2b. The server (ASP.NET Core, C#)
 

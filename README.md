@@ -56,7 +56,7 @@ A custom `EditorWindow` (**Sliding Block → Level Editor**) for building levels
 | Dependency injection | VContainer |
 | Async | UniTask |
 | Tweens | LitMotion |
-| Save data | PlayerPrefs, behind an interface |
+| Save data | A JSON file (crash-safe writes) with the current level id and best moves per level |
 | Testing | Unity Test Framework (Edit Mode) |
 | Input | Input System (touch drag) |
 | CI/CD | GitHub Actions: `dotnet test` on Core, GameCI Unity tests and Android build |
