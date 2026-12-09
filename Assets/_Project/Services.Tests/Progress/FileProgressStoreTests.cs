@@ -70,7 +70,7 @@ namespace SlidingBlock.Services.Tests
         [Test]
         public void TryLoad_BrokenFile_Throws()
         {
-            File.WriteAllText(_filePath, "{\"version\":1,\"curr");
+            File.WriteAllText(_filePath, CutOffJson);
             FileProgressStore store = new FileProgressStore(_filePath);
 
             Assert.Catch<JsonException>(() => store.TryLoad(out _));

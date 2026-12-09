@@ -39,6 +39,7 @@ namespace SlidingBlock.Services
                 throw new NotSupportedException(
                     $"The file's version ({file.Version}) is not supported," +
                     $" the current newest supported version is ({PlayerProgress.CurrentVersion})");
+
             try
             {
                 return new PlayerProgress(file.Version, file.CurrentLevelId, file.BestMoves);
