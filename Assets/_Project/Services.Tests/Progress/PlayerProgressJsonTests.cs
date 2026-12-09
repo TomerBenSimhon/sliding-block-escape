@@ -100,19 +100,24 @@ namespace SlidingBlock.Services.Tests
         }
 
         [Test]
-        public void FromJson_InvalidLevelId_ThrowsArgument()
+        public void FromJson_InvalidLevelId_ThrowsJsonException()
         {
             string json = "{\"version\":1,\"currentLevelId\":\"\",\"bestMoves\":{\"Level 1\":2}}";
 
-            Assert.Throws<ArgumentException>(() => PlayerProgressJson.FromJson(json));
+            JsonException exception = Assert.Throws<JsonException>(() => PlayerProgressJson.FromJson(json));
+
+            // The PlayerProgress constructor's reason is kept inside.
+            Assert.IsInstanceOf<ArgumentException>(exception.InnerException);
         }
 
         [Test]
-        public void FromJson_MissingBestMoves_Throws()
+        public void FromJson_MissingBestMoves_ThrowsJsonException()
         {
             string json = "{\"version\":1,\"currentLevelId\":\"\"}";
 
-            Assert.Throws<ArgumentNullException>(() => PlayerProgressJson.FromJson(json));
+            JsonException exception = Assert.Throws<JsonException>(() => PlayerProgressJson.FromJson(json));
+
+            Assert.IsInstanceOf<ArgumentNullException>(exception.InnerException);
         }
 
         // --- Round trip ---

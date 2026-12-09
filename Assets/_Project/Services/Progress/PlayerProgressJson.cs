@@ -40,7 +40,14 @@ namespace SlidingBlock.Services
                     $"The file's version ({file.Version}) is not supported," +
                     $" the current newest supported version is ({PlayerProgress.CurrentVersion})");
 
-            return new PlayerProgress(file.Version, file.CurrentLevelId, file.BestMoves);
+            try
+            {
+                return new PlayerProgress(file.Version, file.CurrentLevelId, file.BestMoves);
+            }
+            catch (ArgumentException exception)
+            {
+                throw new JsonException("Progress JSON has invalid data.", exception);
+            }
         }
     }
 }
