@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="SlidingBlock.Core.Tests/SlidingBlock.Core.Tests.csproj" />
+  <Project Path="SlidingBlock.Core/SlidingBlock.Core.csproj" />
+  <Project Path="SlidingBlock.Server/SlidingBlock.Server.csproj" />
+</Solution>
