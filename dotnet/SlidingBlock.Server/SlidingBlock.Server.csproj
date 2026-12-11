@@ -1,9 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-  </PropertyGroup>
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../SlidingBlock.Core/SlidingBlock.Core.csproj" />
+    </ItemGroup>
+    
+    <ItemGroup>
+        <None Include="../../content/levels.json" Link="content/levels.json" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
 
 </Project>
