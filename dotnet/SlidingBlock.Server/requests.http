@@ -1,0 +1,56 @@
+### Health
+GET http://localhost:5127/health
+
+### Level 1 solved in 2 moves → 200
+POST http://localhost:5127/v1/levels/level-01/solutions
+Content-Type: application/json
+
+{"moves":[{"blockId":1,"distance":-1},{"blockId":0,"distance":4}]}
+
+### Illegal: block 1 is in the way → 422 illegal_move, moveIndex 0
+POST http://localhost:5127/v1/levels/level-01/solutions
+Content-Type: application/json
+
+{"moves":[{"blockId":0,"distance":4}]}
+
+### Stops before the exit → 422 not_solved (no moveIndex)
+POST http://localhost:5127/v1/levels/level-01/solutions
+Content-Type: application/json
+
+{"moves":[{"blockId":1,"distance":-1}]}
+
+### Unknown level → 404 level_not_found
+POST http://localhost:5127/v1/levels/nope/solutions
+Content-Type: application/json
+
+{"moves":[]}
+
+### moves is null → 400 invalid_request, "moves is required."
+POST http://localhost:5127/v1/levels/level-01/solutions
+Content-Type: application/json
+
+{"moves":null}
+
+### Distance 0 → 400 invalid_request, "Move at index 0 has distance 0, which is not allowed."
+POST http://localhost:5127/v1/levels/level-01/solutions
+Content-Type: application/json
+
+{"moves":[{"blockId":1,"distance":0}]}
+
+### Distance missing (so 0) → 400 invalid_request, "Move at index 0 has distance 0, which is not allowed."
+POST http://localhost:5127/v1/levels/level-01/solutions
+Content-Type: application/json
+
+{"moves":[{"blockId":1}]}
+
+### A null move → 400 invalid_request, "Move at index 1 is null."
+POST http://localhost:5127/v1/levels/level-01/solutions
+Content-Type: application/json
+
+{"moves":[{"blockId":1,"distance":-1},null]}
+
+### A move after the exit → 422 moves_after_solved, moveIndex 2
+POST http://localhost:5127/v1/levels/level-01/solutions
+Content-Type: application/json
+
+{"moves":[{"blockId":1,"distance":-1},{"blockId":0,"distance":4},{"blockId":1,"distance":1}]}
