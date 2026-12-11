@@ -1,4 +1,5 @@
 using SlidingBlock.Core;
+using SlidingBlock.Server;
 using SlidingBlock.Server.Levels;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,7 +15,11 @@ app.MapGet("/v1/levels/{levelId}", (string levelId, LevelCatalog catalog) =>
 {
     Level? level = catalog.Find(levelId);
     if (level == null)
-        return Results.NotFound(new { error = $"Level \"{levelId}\" not found." });
+        return Results.NotFound(new ApiError
+        {
+            Code = ErrorCodes.LevelNotFound,
+            Message = $"Level \"{levelId}\" not found.",
+        });
 
     Board board = level.CreateBoard();
     SolveResult solution = BoardSolver.Solve(board);
