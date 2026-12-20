@@ -10,13 +10,22 @@ New levels are paused. The phases below are the game work now.
 | --- | --- | --- | --- |
 | 0 | Offline game: Core rules, BFS solver, level editor, 10 levels, saved progress, 116 tests | Done | - |
 | 1 | CI/CD with GitHub Actions | Done | Week 1 |
-| 2 | C# backend: verified solutions, cloud save, leaderboard, on Google Cloud | Planned | Weeks 2-4 |
+| 2 | C# backend: verified solutions, cloud save, leaderboard, on Google Cloud | In progress | Weeks 2-4 |
 | 3 | Profiling pass on a real Android phone | Planned | During interviews |
 | 4 | LiveOps: remote config, A/B test, analytics, daily level | Planned | During interviews |
 | 5 | Stretch: 2-player race over WebSockets + Protobuf, Addressables | Stretch | If time is left |
 
-**Apply gate:** apply after Phase 2c (the server verifies solutions and is deployed). The rest of Phase 2 and
-the later phases are good things to talk about in interviews as "what I am working on now".
+**Apply gate (updated 2026-12-20):** apply when these four are done:
+
+1. **Server tests** with `WebApplicationFactory`, run in CI (2b).
+2. **The server deployed** on Cloud Run with a deploy job in CI (2c, without Firestore: nothing is stored yet).
+3. **The game sends its moves on a win** and shows that the server verified them (a first slice of 2d).
+4. **Packaging:** README, a playable build, the portfolio site, resume and LinkedIn.
+
+These cover the job post's requirements (testing, CI/CD, client-server from the Unity side). Everything else
+moves to after applying, starting with Phase 3 (profiling is a requirement, small, and fresh interview
+material), then anonymous players, cloud save (2e) and the leaderboard (2f). Their designs are already written
+below, so they can be explained in interviews as "what I am working on now".
 
 ## What changed from the first plan, and why
 
@@ -78,7 +87,7 @@ the later phases are good things to talk about in interviews as "what I am worki
 
 Example: Level 03 has par 3. A client sends `moves: [{blockId:2, distance:-1}, {blockId:0, distance:4}]`.
 The server replays move 1 (legal), move 2 (`Board.CanMove` is false because block 1 is in the way) and
-answers `400 { "error": "illegal_move", "index": 1 }`. No score is saved.
+answers `422 { "code": "illegal_move", "message": "...", "moveIndex": 1 }`. No score is saved.
 
 ### 2a. Data contracts in the client (no server yet)
 
@@ -101,7 +110,7 @@ answers `400 { "error": "illegal_move", "index": 1 }`. No score is saved.
 | Method and path | Body / answer | Notes |
 | --- | --- | --- |
 | `POST /v1/players` | → `{ playerId, token }` | Anonymous account. The client stores both. |
-| `POST /v1/levels/{levelId}/solutions` | `{ moves: [...] }` → `{ valid, moveCount, par, rank }` | Replays with Core. Max 500 moves per request. |
+| `POST /v1/levels/{levelId}/solutions` | `{ moves: [...] }` → `{ valid, moveCount, par, rank }` | Replays with Core. Max 1000 moves per request. |
 | `GET /v1/save` | → `{ version, maxLevelReached, bestMoves }` | Cloud save of this player |
 | `PUT /v1/save` | `{ version, ... }` → `200` or `409 + server copy` | Version check (see below) |
 | `GET /v1/levels/{levelId}/leaderboard` | → top 10 + my rank | Redis sorted set |
@@ -114,7 +123,7 @@ answers `400 { "error": "illegal_move", "index": 1 }`. No score is saved.
 - **Integration tests** with `WebApplicationFactory`: start the real app in memory, send real HTTP requests,
   check the answers (good solution, illegal move, wrong token, version conflict).
 
-### 2c. Deploy on Google Cloud (apply gate)
+### 2c. Deploy on Google Cloud (Cloud Run before applying; Firestore after)
 
 - **First: a $5 budget alert** in Google Cloud Billing, before any resource exists.
 - Docker image → Artifact Registry → **Cloud Run** (scales to zero, so no cost when nobody plays).
@@ -124,7 +133,7 @@ answers `400 { "error": "illegal_move", "index": 1 }`. No score is saved.
 - Cold start: with zero instances, the first request can take a few seconds. The client timeout and retry
   (2d) must handle that.
 
-### 2d. The client: `IBackendClient`
+### 2d. The client: `IBackendClient` (sending a solution before applying)
 
 - In `Services`, behind an interface, registered in VContainer like `ILevelProgress`.
 - `UnityWebRequest` + UniTask (`await request.SendWebRequest().WithCancellation(token)`).
