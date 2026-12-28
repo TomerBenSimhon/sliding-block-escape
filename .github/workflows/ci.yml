@@ -140,3 +140,43 @@ jobs:
           path: build
           if-no-files-found: error
           retention-days: 14
+
+  deploy-server:
+    name: Deploy server
+    needs: [core-tests, server-tests]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      IMAGE: me-west1-docker.pkg.dev/sliding-block-escape-519117/server/sliding-block-server:${{ github.sha }}
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Build the image
+        run: docker build -f dotnet/SlidingBlock.Server/Dockerfile -t "$IMAGE" .
+
+      - name: Sign in to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/312413230778/locations/global/workloadIdentityPools/github/providers/sliding-block-escape
+          service_account: github-deployer@sliding-block-escape-519117.iam.gserviceaccount.com
+
+      - name: Install gcloud
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: Let Docker push to Google
+        run: gcloud auth configure-docker me-west1-docker.pkg.dev --quiet
+
+      - name: Push the image
+        run: docker push "$IMAGE"
+
+      - name: Deploy to Cloud Run
+        run: gcloud run deploy sliding-block-server --image "$IMAGE" --region me-west1 --quiet
+
+      - name: Check that the server answers
+        run: curl --fail --silent --show-error --retry 5 --retry-all-errors https://sliding-block-server-312413230778.me-west1.run.app/health
