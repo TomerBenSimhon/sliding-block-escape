@@ -1,37 +1,37 @@
 # Roadmap
 
-Sliding Block Escape is a puzzle game, and a portfolio project for a **Unity mobile game engineer** role.
+Sliding Block Escape is a mobile puzzle game made with Unity.
 This plan grows it from an offline game into a small **live game**: tested and built by CI, backed by a
 server that trusts nothing the client says, saved in the cloud, and tuned with remote config and A/B tests.
 
 New levels are paused. The phases below are the game work now.
 
-| Phase | Goal | Status | Target |
-| --- | --- | --- | --- |
-| 0 | Offline game: Core rules, BFS solver, level editor, 10 levels, saved progress, 116 tests | Done | - |
-| 1 | CI/CD with GitHub Actions | Done | Week 1 |
-| 2 | C# backend: verified solutions, cloud save, leaderboard, on Google Cloud | In progress | Weeks 2-4 |
-| 3 | Profiling pass on a real Android phone | Planned | During interviews |
-| 4 | LiveOps: remote config, A/B test, analytics, daily level | Planned | During interviews |
-| 5 | Stretch: 2-player race over WebSockets + Protobuf, Addressables | Stretch | If time is left |
+| Phase | Goal | Status |
+| --- | --- | --- |
+| 0 | Offline game: Core rules, BFS solver, level editor, 10 levels, saved progress, 116 tests | Done |
+| 1 | CI/CD with GitHub Actions | Done |
+| 2 | C# backend: verified solutions, cloud save, leaderboard, on Google Cloud | In progress |
+| 3 | Profiling pass on a real Android phone | Planned |
+| 4 | LiveOps: remote config, A/B test, analytics, daily level | Planned |
+| 5 | Stretch: 2-player race over WebSockets + Protobuf, Addressables | Stretch |
 
-**Apply gate (updated 2026-12-20):** apply when these four are done:
+**Current focus (updated 2026-12-28):** a small, complete slice of the server, from the game to the cloud.
 
-1. **Server tests** with `WebApplicationFactory`, run in CI (2b).
-2. **The server deployed** on Cloud Run with a deploy job in CI (2c, without Firestore: nothing is stored yet).
-3. **The game sends its moves on a win** and shows that the server verified them (a first slice of 2d).
-4. **Packaging:** README, a playable build, the portfolio site, resume and LinkedIn.
+1. ✅ **Server tests** with `WebApplicationFactory`, run in CI (2b).
+2. ✅ **The server deployed** on Cloud Run with a deploy job in CI (2c, without Firestore: nothing is stored yet).
+3. ✅ **The game sends its moves on a win** and the server verifies them (a first slice of 2d). The result is only
+   logged: the player doesn't need to see it, and nothing depends on it before the leaderboard.
+4. ✅ **An up-to-date README** that shows the server.
 
-These cover the job post's requirements (testing, CI/CD, client-server from the Unity side). Everything else
-moves to after applying, starting with Phase 3 (profiling is a requirement, small, and fresh interview
-material), then anonymous players, cloud save (2e) and the leaderboard (2f). Their designs are already written
-below, so they can be explained in interviews as "what I am working on now".
+Next is Phase 3 (profiling), then the rest of Phase 2: anonymous players, cloud save (2e) and the leaderboard
+(2f). Their designs are already written below. A build people can play in the browser comes after the
+game gets its art and sound.
 
 ## What changed from the first plan, and why
 
-1. **Profiling (now Phase 3) comes before LiveOps (now Phase 4).** Mobile optimization and profiling are a
-   *requirement* in the job post; LiveOps and A/B testing are an *advantage*. Profiling is also small (a few
-   days) and does not need the backend, so it gives real numbers for the README sooner.
+1. **Profiling (now Phase 3) comes before LiveOps (now Phase 4).** A mobile game has to run
+   well before it is worth tuning. Profiling is also small (a few days) and does not need the backend, so it
+   gives real numbers for the README sooner.
 2. **Phase 2 starts with client-side data work (2a).** Reading the code showed three things the server
    needs that do not exist yet:
    - Levels are `LevelData` ScriptableObjects. A server cannot load Unity assets, so levels must also exist
@@ -41,7 +41,7 @@ below, so they can be explained in interviews as "what I am working on now".
    - `ILevelProgress` saves only the current level index. Cloud save and a leaderboard need more: the highest
      level reached and the best move count per level.
 3. **Remote config is our own `/config` endpoint**, not Unity Remote Config (UGS). The backend already
-   exists after Phase 2, and building it ourselves shows the client-server skill the job asks for.
+   exists after Phase 2, so one more endpoint is enough, with no extra service or SDK.
 4. **Addressables move to the stretch phase.** After 2a, levels are JSON, and the server can send new levels
    without Addressables. Addressables are still useful for art and bigger content, so they stay in Phase 5.
 
@@ -75,11 +75,9 @@ below, so they can be explained in interviews as "what I am working on now".
 
 **Done when:** a push to `main` shows two green jobs, an APK artifact, and a CI badge in the README.
 
-**Proves for the job post:** CI/CD, unit testing, clean OOP split (rules that run without the engine).
-
 ## Phase 2: C# backend (server-authoritative), cloud save, leaderboard
 
-**Goal:** a real backend the game talks to. The main story for interviews:
+**Goal:** a real backend the game talks to. The main idea:
 
 > The client sends only its list of moves. The server rebuilds the board from the level, replays every move
 > with the **same `Core` rules code** the game uses, and only then accepts the score. A hacked client can't
@@ -88,6 +86,17 @@ below, so they can be explained in interviews as "what I am working on now".
 Example: Level 03 has par 3. A client sends `moves: [{blockId:2, distance:-1}, {blockId:0, distance:4}]`.
 The server replays move 1 (legal), move 2 (`Board.CanMove` is false because block 1 is in the way) and
 answers `422 { "code": "illegal_move", "message": "...", "moveIndex": 1 }`. No score is saved.
+
+**Status (2026-12-28)**
+
+| Part | Status |
+| --- | --- |
+| 2a. Data contracts in the client | Done |
+| 2b. The server | Reading a level and checking a solution: done, with 15 integration tests. Players, saves and the leaderboard: planned |
+| 2c. Deploy on Google Cloud | Cloud Run and the deploy job: done. Firestore: planned |
+| 2d. The client | Sending a solution after a win: done |
+| 2e. Cloud save | Planned |
+| 2f. Redis leaderboard | Planned |
 
 ### 2a. Data contracts in the client (no server yet)
 
@@ -110,7 +119,8 @@ answers `422 { "code": "illegal_move", "message": "...", "moveIndex": 1 }`. No s
 | Method and path | Body / answer | Notes |
 | --- | --- | --- |
 | `POST /v1/players` | → `{ playerId, token }` | Anonymous account. The client stores both. |
-| `POST /v1/levels/{levelId}/solutions` | `{ moves: [...] }` → `{ valid, moveCount, par, rank }` | Replays with Core. Max 1000 moves per request. |
+| `GET /v1/levels/{levelId}` | → `{ id, width, height, par, blockCount, solverMoves }` | **Done.** `solverMoves` comes from the BFS solver |
+| `POST /v1/levels/{levelId}/solutions` | `{ moves: [...] }` → `{ valid, moveCount, par }` | **Done.** Replays with Core. Max 1000 moves per request. `rank` comes with the leaderboard |
 | `GET /v1/save` | → `{ version, maxLevelReached, bestMoves }` | Cloud save of this player |
 | `PUT /v1/save` | `{ version, ... }` → `200` or `409 + server copy` | Version check (see below) |
 | `GET /v1/levels/{levelId}/leaderboard` | → top 10 + my rank | Redis sorted set |
@@ -123,7 +133,7 @@ answers `422 { "code": "illegal_move", "message": "...", "moveIndex": 1 }`. No s
 - **Integration tests** with `WebApplicationFactory`: start the real app in memory, send real HTTP requests,
   check the answers (good solution, illegal move, wrong token, version conflict).
 
-### 2c. Deploy on Google Cloud (Cloud Run before applying; Firestore after)
+### 2c. Deploy on Google Cloud (Cloud Run first, Firestore later)
 
 - **First: a $5 budget alert** in Google Cloud Billing, before any resource exists.
 - Docker image → Artifact Registry → **Cloud Run** (scales to zero, so no cost when nobody plays).
@@ -133,14 +143,16 @@ answers `422 { "code": "illegal_move", "message": "...", "moveIndex": 1 }`. No s
 - Cold start: with zero instances, the first request can take a few seconds. The client timeout and retry
   (2d) must handle that.
 
-### 2d. The client: `IBackendClient` (sending a solution before applying)
+### 2d. The client: `IBackendClient` (sending a solution first)
 
-- In `Services`, behind an interface, registered in VContainer like `ILevelProgress`.
-- `UnityWebRequest` + UniTask (`await request.SendWebRequest().WithCancellation(token)`).
+- In `Services`, behind an interface, registered in VContainer.
+- `UnityWebRequest` + UniTask (`await request.SendWebRequest().ToUniTask(cancellationToken: token)`).
 - JSON with Newtonsoft (`com.unity.nuget.newtonsoft-json`). `JsonUtility` can't read dictionaries or
   properties, and our data is properties by the project's style rules.
-- **Timeout** per request (10 s), **retry with exponential backoff and jitter** (0.5 s, 1 s, 2 s, plus a random
-  part) only for network errors, `5xx` and `429`. Never retry a `4xx`: the same request fails again.
+- **Timeout** per request (10 s) and **up to 3 tries**, 1 second apart. `200` and `422` are final answers;
+  anything else means "couldn't check" and is tried again.
+- **Later, when more players use it:** exponential backoff and jitter (0.5 s, 1 s, 2 s, plus a random part), and
+  no retry for a `4xx` other than `429`, because the same request fails again.
 - The game **never waits** for the network to let the player play.
 
 ### 2e. Cloud save: offline-first
@@ -158,14 +170,10 @@ answers `422 { "code": "illegal_move", "message": "...", "moveIndex": 1 }`. No s
 - `ZADD lb:level-03 LT 7 player-abc` keeps only a lower (better) score. `ZRANK` gives my rank, `ZRANGE 0 9`
   the top 10.
 - Hosted on **Upstash** (free tier, Redis protocol over TLS), with the `StackExchange.Redis` client.
-- Why Redis here: the job's backend stack uses Redis, and a leaderboard is its classic use.
+- Why Redis here: a sorted set keeps the ranking up to date by itself, so a leaderboard is its classic use.
 
 **Done when:** the APK from CI talks to the deployed server, a solved level shows a verified rank, and
 progress survives reinstalling the app on a second phone.
-
-**Proves for the job post:** client-server, REST APIs, JSON, server-authoritative state, local + remote
-persistence, conflict handling, backend code in C#, cloud and managed services (Cloud Run, Firestore, Redis),
-integration tests, CD.
 
 ## Phase 3: Profiling on a real Android phone
 
@@ -181,8 +189,6 @@ integration tests, CD.
 - APK size and time to first frame.
 - A README **Performance** table: metric, before, after, what changed.
 
-**Proves:** mobile optimization, profiling, memory management.
-
 ## Phase 4: LiveOps
 
 - **Remote config:** `GET /v1/config` → `{ hintButtonEnabled, dailyLevelId, ... }`. The client ships with
@@ -197,8 +203,6 @@ integration tests, CD.
 - **Daily level:** `/config` names one level per day (UTC date → level from a pool). Every player gets the same
   one, with its own leaderboard.
 
-**Proves:** LiveOps, remote config, A/B testing, data-driven design, product thinking.
-
 ## Phase 5 (stretch)
 
 - **2-player race:** both players get the same level; first to solve wins. ASP.NET Core **WebSockets**, messages
@@ -207,23 +211,3 @@ integration tests, CD.
   is state synchronization with the server as the authority.
 - **Addressables** for remote art and level packs.
 - **Node.js:** a small service (for example the events endpoint) in TypeScript, if time is left.
-
-**Proves:** WebSockets, Protobuf, real-time state sync, remote content.
-
-## Job post requirements → phase
-
-| Requirement in the job post | Where it is shown |
-| --- | --- |
-| Unity mobile development | Phase 0 (whole game, Android), Phase 3 |
-| OOP, design patterns, data-driven | Phase 0 (MVP, DI, pure Core, ScriptableObjects), 2a (JSON levels), 4 (config) |
-| Client-server, APIs, JSON | Phase 2b, 2d |
-| WebSockets, Protobuf | Phase 5 |
-| State synchronization | Phase 2e (save sync with versions), Phase 5 (race) |
-| Mobile optimization, profiling, memory | Phase 3 |
-| Local and remote data persistence | Phase 2a (local JSON), 2e (cloud save) |
-| Unit testing | Phase 0 (116 tests), Phase 1 (in CI), 2b (server integration tests) |
-| CI/CD | Phase 1, 2c (deploy job) |
-| Product orientation | Phase 2e (no lost progress), Phase 4 (A/B test, analytics) |
-| Advantage: backend code (C#) | Phase 2b |
-| Advantage: cloud, managed services | Phase 2c (Cloud Run, Firestore), 2f (Upstash Redis) |
-| Advantage: LiveOps, A/B tests, remote config | Phase 4 |
