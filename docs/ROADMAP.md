@@ -21,10 +21,11 @@ New levels are paused. The phases below are the game work now.
 2. ✅ **The server deployed** on Cloud Run with a deploy job in CI (2c, without Firestore: nothing is stored yet).
 3. ✅ **The game sends its moves on a win** and the server verifies them (a first slice of 2d). The result is only
    logged: the player doesn't need to see it, and nothing depends on it before the leaderboard.
-4. **Now:** an up-to-date README and a build people can play.
+4. ✅ **An up-to-date README** that shows the server.
 
 Next is Phase 3 (profiling), then the rest of Phase 2: anonymous players, cloud save (2e) and the leaderboard
-(2f). Their designs are already written below.
+(2f). Their designs are already written below. A build people can play in the browser comes after the
+game gets its art and sound.
 
 ## What changed from the first plan, and why
 
