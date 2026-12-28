@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using SlidingBlock.Core;
 using SlidingBlock.Services;
 using UnityEngine;
@@ -14,19 +16,23 @@ namespace SlidingBlock.Game
         private readonly CurrentLevel _currentLevel;
         private readonly SavedProgress _savedProgress;
         private readonly MoveHistory _moveHistory;
+        private readonly IBackendClient _backendClient;
+        private readonly CancellationTokenSource _cancellation = new CancellationTokenSource();
 
         public WinScreenPresenter(
             WinScreenView winScreenView,
             BoardPresenter boardPresenter,
             CurrentLevel currentLevel,
             SavedProgress savedProgress,
-            MoveHistory moveHistory)
+            MoveHistory moveHistory,
+            IBackendClient backendClient)
         {
             _winScreenView = winScreenView ?? throw new ArgumentNullException(nameof(winScreenView));
             _boardPresenter = boardPresenter ?? throw new ArgumentNullException(nameof(boardPresenter));
             _currentLevel = currentLevel ?? throw new ArgumentNullException(nameof(currentLevel));
             _savedProgress = savedProgress ?? throw new ArgumentNullException(nameof(savedProgress));
             _moveHistory = moveHistory ?? throw new ArgumentNullException(nameof(moveHistory));
+            _backendClient = backendClient ?? throw new ArgumentNullException(nameof(backendClient));
         }
 
         public void Start()
@@ -42,6 +48,9 @@ namespace SlidingBlock.Game
             _winScreenView.RestartClicked -= OnRestartClicked;
             _winScreenView.NextClicked -= OnNextClicked;
             _boardPresenter.Solved -= OnBoardSolved;
+
+            _cancellation.Cancel();
+            _cancellation.Dispose();
         }
 
         private void OnBoardSolved()
@@ -51,6 +60,16 @@ namespace SlidingBlock.Game
             bool isNewBest = _savedProgress.RecordSolve(_currentLevel.Id, _moveHistory.Count);
             Debug.Log($"Solved {_currentLevel.Id} in {_moveHistory.Count} moves (new best: {isNewBest}): " +
                       $"{string.Join(", ", _moveHistory.Moves)}");
+
+            VerifySolutionAsync().Forget();
+        }
+
+        private async UniTaskVoid VerifySolutionAsync()
+        {
+            VerificationStatus status = await _backendClient.SubmitSolutionAsync(
+                _currentLevel.Id, _moveHistory.Moves, _cancellation.Token);
+
+            Debug.Log($"Server check for {_currentLevel.Id}: {status}");
         }
 
         private void OnRestartClicked()
