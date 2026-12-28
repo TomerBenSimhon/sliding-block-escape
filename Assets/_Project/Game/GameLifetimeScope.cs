@@ -13,6 +13,7 @@ namespace SlidingBlock.Game
     public sealed class GameLifetimeScope : LifetimeScope
     {
         private const string ProgressFileName = "progress.json";
+        private const string ServerUrl = "https://sliding-block-server-312413230778.me-west1.run.app";
 
         [SerializeField] private BoardView _boardView;
         [SerializeField] private Camera _camera;
@@ -46,6 +47,8 @@ namespace SlidingBlock.Game
             builder.RegisterInstance(boardLayout);
             builder.RegisterInstance(new SavedProgress(progress, store));
             builder.RegisterInstance(currentLevel);
+            builder.RegisterInstance<IBackendClient>(
+                new RetryingBackendClient(new HttpBackendClient(ServerUrl), TimeSpan.FromSeconds(1)));
             builder.Register<MoveHistory>(Lifetime.Scoped);
             builder.RegisterComponent(_boardView);
             builder.RegisterComponent(_camera);
