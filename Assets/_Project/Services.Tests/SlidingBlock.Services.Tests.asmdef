@@ -4,6 +4,7 @@
     "references": [
         "SlidingBlock.Services",
         "SlidingBlock.Core",
+        "UniTask",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
